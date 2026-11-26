@@ -254,7 +254,9 @@ function getLogoImg(co,h,maxW,onDark){
   return onDark?('<div style="'+wrap+'">'+img+'</div>'):img;
 }
 
-const HIJO_INDIVIDUAL=['RB-ULTRA','RB-PRIME','RB-MAX','RB-SPEC','RB-CH1','RB-CH2','RB-CH3','RB-CH4','BD-ELITE','BD-PREM','BD-GLOBAL','BD-SEL'];
+const HIJO_INDIVIDUAL=['RB-ULTRA','RB-PRIME','RB-MAX','RB-SPEC','RB-CH1','RB-CH2','RB-CH3','RB-CH4','BD-ELITE','BD-PREM','BD-GLOBAL','BD-MCARE','BD-SEL'];
+// Best Doctors (BDIL): el Sheet trae la prima de LISTA; InstaQuote cobra lista × (1 − 20% FMU) + derecho de póliza.
+const BD_FMU_DESC={'BD-ELITE':.20,'BD-PREM':.20,'BD-GLOBAL':.20,'BD-MCARE':.20,'BD-SEL':.20};
 // PanAmerican: hybrid — children <24 by group, >=24 by individual age
 const PA_PLANES=['PA-MUNDIAL','PA-PREF','PA-WACCESS','PA-ACCESS','PA-PACCESS'];
 // BUPA Nacional: tarifa individual por edad Y género
@@ -835,6 +837,12 @@ function cotizarPlan(plan,tA,cA,hijosArr,dedRef,gT,gC){
     } else {
       const g=Math.min(hijosArr.length,3);const cv=plan.children[g]?.[usedDed];if(cv){base+=cv;members.push({role:hijosArr.length>1?('Hijos ('+hijosArr.length+')'):'Hijo',grouped:true,count:hijosArr.length,base:cv,acc:0});}
     }
+  }
+  // Descuento FMU Best Doctors: se aplica a la prima de cada asegurado, no al derecho de póliza
+  const bdDesc=BD_FMU_DESC[plan.clave]||0;
+  if(bdDesc>0){
+    base=Math.round(base*(1-bdDesc)*100)/100;
+    members.forEach(m=>{if(typeof m.base==='number')m.base=Math.round(m.base*(1-bdDesc)*100)/100;});
   }
   let totalMXN=null,total=base+plan.admin+plan.supl;
   // Endoso accidentes RB
