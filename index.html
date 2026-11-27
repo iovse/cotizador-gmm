@@ -256,7 +256,9 @@ function getLogoImg(co,h,maxW,onDark){
 
 const HIJO_INDIVIDUAL=['RB-ULTRA','RB-PRIME','RB-MAX','RB-SPEC','RB-CH1','RB-CH2','RB-CH3','RB-CH4','BD-ELITE','BD-PREM','BD-GLOBAL','BD-MCARE','BD-SEL'];
 // Best Doctors (BDIL): el Sheet trae la prima de LISTA; InstaQuote cobra lista × (1 − 20% FMU) + derecho de póliza.
-const BD_FMU_DESC={'BD-ELITE':.20,'BD-PREM':.20,'BD-GLOBAL':.20,'BD-MCARE':.20,'BD-SEL':.20};
+const BD_FMU_DESC={'BD-ELITE':.20,'BD-PREM':.20,'BD-GLOBAL':.20,'BD-MCARE':.20,'BD-SEL':.20,
+  // Best Doctors México (BDMex-Atlas, MXN): el Sheet trae la tarifa de LISTA (renovación); negocio nuevo lleva −20% (incluido en la prima de InstaQuote)
+  'BDMX-ELITE':.20,'BDMX-PREM':.20,'BDMX-GLOBAL':.20,'BDMX-MCARE':.20,'BDMX-SEL':.20};
 // PanAmerican: hybrid — children <24 by group, >=24 by individual age
 const PA_PLANES=['PA-MUNDIAL','PA-PREF','PA-WACCESS','PA-ACCESS','PA-PACCESS'];
 // BUPA Nacional: tarifa individual por edad Y género
@@ -881,7 +883,7 @@ function cotizarPlan(plan,tA,cA,hijosArr,dedRef,gT,gC){
     // Se suma a la prima neta antes de descuentos y emisión
     const bupaCargo=(!isBUPAnac&&plan.compania==='BUPA')?(625+(!isNaN(cA)&&cA>=18?625:0)):0;
     if(bupaCargo>0)bMXN+=bupaCargo;
-    const em=isBUPAnac?(1600+1632):plan.compania==='BUPA'?937.5:plan.compania==='SUREGO'?1850:(plan.compania==='PanAmerican Life'||plan.compania==='PanAmerican')?1040:0;
+    const em=isBUPAnac?(1600+1632):plan.compania==='BUPA'?937.5:String(plan.clave).startsWith('BDMX-')?900:plan.compania==='SUREGO'?1850:(plan.compania==='PanAmerican Life'||plan.compania==='PanAmerican')?1040:0;
     totalMXN=Math.round((bMXN+em)*1.16);
     total=fx?totalMXN/fx:totalMXN; // fallback to MXN value if no FX yet
     return{annual:total,totalMXN,base,baseMXN:bMXN,isMXN:true,admin:plan.admin,supl:plan.supl,
